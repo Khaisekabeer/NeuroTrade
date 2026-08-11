@@ -1,1 +1,40 @@
+# Dependencies
 node_modules/
+__pycache__/
+*.pyc
+
+# Build artifacts
+.next/
+out/
+
+# Environment files (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.db-journal
+db/
+
+# Logs
+*.log
+dev.log
+market.log
+server.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Uploads
+upload/
+tool-results/
+
+# Sandbox
+.zscripts/
+skills/

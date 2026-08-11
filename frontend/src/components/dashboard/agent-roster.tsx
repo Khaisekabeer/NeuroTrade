@@ -35,12 +35,12 @@ export function AgentRoster() {
   const byAgent = React.useMemo(() => {
     const m: Record<string, AgentOutput> = {}
     if (latestDecision?.agents) {
-      for (const [key, a] of Object.entries(latestDecision.agents as any)) {
+      for (const [key, a] of Object.entries(latestDecision.agents as Record<string, any>)) {
         m[key.toUpperCase()] = {
           agent: key.toUpperCase() as AgentName,
-          signal: a.signal || 'HOLD',
-          confidence: a.confidence || 0,
-          rationale: a.rationale || '',
+          signal: (a as any)?.signal || 'HOLD',
+          confidence: (a as any)?.confidence || 0,
+          rationale: (a as any)?.rationale || '',
           detail: {},
           ts: latestDecision.ts,
         }
