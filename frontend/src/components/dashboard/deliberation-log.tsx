@@ -15,7 +15,7 @@ export function DeliberationLog() {
     for (const d of decisions) {
       out.push({
         ts: d.ts,
-        key: `${d.cycle}-orch`,
+        key: `${d.cycle}-${d.symbol}-orch`,
         line: (
           <div className="leading-relaxed">
             <span className="text-emerald-400 font-bold">[ORCH #{d.cycle}]</span>{' '}
@@ -33,14 +33,14 @@ export function DeliberationLog() {
           </div>
         ),
       })
-      for (const a of d.agents) {
+      for (const [agentName, a] of Object.entries(d.agents || {})) {
         out.push({
-          ts: a.ts,
-          key: `${d.cycle}-${a.agent}`,
+          ts: (a as any).ts || d.ts,
+          key: `${d.cycle}-${d.symbol}-${agentName}`,
           line: (
             <div className="leading-relaxed pl-3 border-l border-zinc-800 ml-2">
               <span className="text-zinc-500">└</span>{' '}
-              <span className="text-sky-300 font-semibold">{a.agent}</span>{' '}
+              <span className="text-sky-300 font-semibold">{agentName.toUpperCase()}</span>{' '}
               <span
                 className={cn(
                   'font-bold',

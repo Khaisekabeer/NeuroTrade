@@ -8,6 +8,7 @@ import { SymbolTabs } from '@/components/dashboard/symbol-tabs'
 import { TradingViewChart } from '@/components/dashboard/trading-view-chart'
 import { MLPrediction } from '@/components/dashboard/ml-prediction'
 import { TechnicalPanel } from '@/components/dashboard/technical-panel'
+import { NewsPanel } from '@/components/dashboard/news-panel'
 import { AgentRoster } from '@/components/dashboard/agent-roster'
 import { OrchestratorDecision } from '@/components/dashboard/orchestrator-decision'
 import { RiskDashboard } from '@/components/dashboard/risk-dashboard'
@@ -47,6 +48,7 @@ export default function Home() {
             <TradingViewChart />
             <MLPrediction />
             <TechnicalPanel />
+            <NewsPanel />
           </div>
           <div className="flex flex-col gap-4">
             <AgentRoster />

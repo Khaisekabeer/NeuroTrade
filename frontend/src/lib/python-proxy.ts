@@ -1,7 +1,7 @@
 // Helper to proxy requests to the Python backend (port 8000)
 // If Python is offline, return a fallback/empty response so the UI doesn't crash
 
-const PYTHON_URL = 'http://localhost:8000'
+const PYTHON_URL = process.env.PYTHON_URL || 'http://127.0.0.1:8000'
 
 export async function pythonGet(path: string): Promise<any> {
   try {

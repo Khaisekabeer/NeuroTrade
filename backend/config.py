@@ -1,9 +1,12 @@
 """Central configuration for the trading core."""
 import os
+import logging
 from dataclasses import dataclass, field
 from dotenv import load_dotenv
 
 load_dotenv()
+
+log = logging.getLogger("config")
 
 
 @dataclass
@@ -31,17 +34,35 @@ class Config:
     # Agent cycle
     cycle_seconds: int = 45
     exit_check_seconds: int = 4
+    min_confidence: float = 0.40          # reject trades below this confidence
+    min_hold_seconds: int = 300           # minimum hold time before FLAT close
 
     # LLM Provider
-    llm_provider: str = os.getenv("LLM_PROVIDER", "ollama")  # 'ollama', 'openai', 'deepseek'
+    # Options:
+    #   'ollama'   — local Llama 3 / any Ollama model (FREE, offline, default)
+    #   'deepseek' — DeepSeek cloud API (FREE $0.50 credit)
+    #   'openai'   — OpenAI API (paid, most reliable)
+    #   'none'     — smart lexicon only, no LLM calls
+    llm_provider: str = os.getenv("LLM_PROVIDER", "ollama")
+    llm_model: str = os.getenv("LLM_MODEL", "gpt-4o-mini")
+
+    # Ollama (local LLM — runs on your machine, no API cost)
     ollama_url: str = os.getenv("OLLAMA_URL", "http://localhost:11434")
-    ollama_model: str = os.getenv("OLLAMA_MODEL", "llama3")
+    ollama_model: str = os.getenv("OLLAMA_MODEL", "llama3.2")
+
+    # Cloud LLMs
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     deepseek_api_key: str = os.getenv("DEEPSEEK_API_KEY", "")
+    deepseek_model: str = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
 
     # Modes
     paper: bool = os.getenv("PAPER_MODE", "true").lower() == "true"
     model_dir: str = os.getenv("MODEL_DIR", "./models/saved")
+
+    # News scraping
+    news_cache_ttl: int = int(os.getenv("NEWS_CACHE_TTL", "120"))  # seconds
+    news_max_headlines: int = int(os.getenv("NEWS_MAX_HEADLINES", "10"))
+    news_refresh_interval: int = 120      # background refresh interval
 
     # Ensemble weights (orchestrator fallback)
     weights: dict = field(default_factory=lambda: {
@@ -53,3 +74,29 @@ class Config:
 
 
 cfg = Config()
+
+
+def log_startup():
+    """Print startup banner with active configuration."""
+    has_keys = bool(cfg.bitget_api_key and cfg.bitget_api_secret)
+    print("=" * 60)
+    print("  NeuroTrade Python Core — Configuration")
+    print("=" * 60)
+    print(f"  Mode          : {'PAPER (no real money)' if cfg.paper else '🔴 LIVE TRADING'}")
+    print(f"  Data source   : {'Bitget REST' if has_keys else 'Yahoo Finance (fallback)'}")
+    llm_info = cfg.llm_provider.upper()
+    if cfg.llm_provider == "ollama":
+        llm_info = f"Ollama ({cfg.ollama_model} @ {cfg.ollama_url})"
+    elif cfg.llm_provider == "deepseek":
+        llm_info = f"DeepSeek ({cfg.deepseek_model})"
+    elif cfg.llm_provider == "openai":
+        llm_info = f"OpenAI ({cfg.llm_model})"
+    elif cfg.llm_provider == "none":
+        llm_info = "None (smart lexicon only)"
+    print(f"  LLM provider  : {llm_info}")
+    print(f"  Symbols       : {', '.join(cfg.symbols)}")
+    print(f"  Timeframe     : {cfg.timeframe}")
+    print(f"  Starting cap  : ${cfg.starting_capital:,.0f}")
+    print(f"  Max risk/trade: {cfg.max_risk_per_trade*100:.0f}%")
+    print(f"  Max drawdown  : {cfg.max_drawdown*100:.0f}%")
+    print("=" * 60)

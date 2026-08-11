@@ -42,8 +42,8 @@ export function TradeHistory() {
                 const pnl = t.pnl
                 const closed = t.status === 'CLOSED'
                 return (
-                  <tr key={t.id} className="border-b border-zinc-800/60 hover:bg-zinc-800/30">
-                    <td className="px-3 py-1.5 font-mono text-[10px] text-zinc-500">{fmtTime(t.openedAt)}</td>
+                  <tr key={t.ts} className="border-b border-zinc-800/60 hover:bg-zinc-800/30">
+                    <td className="px-3 py-1.5 font-mono text-[10px] text-zinc-500">{fmtTime(t.ts)}</td>
                     <td className="px-2 py-1.5 font-semibold text-zinc-200">{t.symbol}</td>
                     <td className="px-2 py-1.5">
                       <span className={cn('rounded border px-1 py-0.5 text-[9px] font-bold', signalBg(t.side))}>

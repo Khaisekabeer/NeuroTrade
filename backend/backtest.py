@@ -38,7 +38,7 @@ async def run(symbol: str, bars: int):
 
     pf = vbt.Portfolio.from_signals(df["close"], entries, exits,
                                     init_cash=100_000, fees=0.0006,
-                                    size_type="value", freq="1T")
+                                    size_type="value", freq="1min")
     print(pf.stats())
     print(f"\nTotal return: {pf.total_return()*100:.2f}%")
     print(f"Sharpe: {pf.sharpe_ratio():.2f}")

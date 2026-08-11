@@ -13,7 +13,7 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     console.log('[instrumentation] TypeScript dashboard started (pure frontend mode)')
-    console.log('[instrumentation] Waiting for Python Core on http://localhost:8000...')
+    console.log('[instrumentation] Waiting for Python Core on http://127.0.0.1:8000...')
     console.log('[instrumentation] Start it with: cd python-core && python server.py')
   }
 }

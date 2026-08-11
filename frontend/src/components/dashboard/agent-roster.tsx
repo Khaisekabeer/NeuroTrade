@@ -34,11 +34,20 @@ export function AgentRoster() {
   // map agent -> latest output for the active symbol
   const byAgent = React.useMemo(() => {
     const m: Record<string, AgentOutput> = {}
-    for (const a of agents) {
-      if (!m[a.agent]) m[a.agent] = a
+    if (latestDecision?.agents) {
+      for (const [key, a] of Object.entries(latestDecision.agents as any)) {
+        m[key.toUpperCase()] = {
+          agent: key.toUpperCase() as AgentName,
+          signal: a.signal || 'HOLD',
+          confidence: a.confidence || 0,
+          rationale: a.rationale || '',
+          detail: {},
+          ts: latestDecision.ts,
+        }
+      }
     }
     return m
-  }, [agents])
+  }, [latestDecision])
 
   const orchestratorRow: AgentOutput | null = latestDecision
     ? {
