@@ -2,9 +2,9 @@ name: CI — Quality, Security & Quant Regression
 
 on:
   push:
-    branches: [main, develop, "release/**"]
+    branches: [main, development, "release/**"]
   pull_request:
-    branches: [main, develop]
+    branches: [main, development]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -79,6 +79,10 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
+      # The lockfile is written by npm 11 locally; Node 22 ships npm 10, which rejects it.
+      - name: Match local npm version
+        run: npm install -g npm@11.5.2
 
       - name: Install frontend dependencies
         working-directory: frontend

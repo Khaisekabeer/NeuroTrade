@@ -77,12 +77,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Only these web origins may call the API from a browser. Never "*" with credentials.
+# Production: ALLOWED_ORIGINS=https://your-domain.com (comma-separated for several).
+_ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if o.strip() and o.strip() != "*"
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
+    allow_origins=_ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization", "X-API-Token"],
 )
 
 
@@ -105,4 +113,5 @@ app.include_router(settings_router)
 
 if __name__ == "__main__":
     log_startup()
-    uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+    # 127.0.0.1 = reachable only from this machine. Docker overrides via its own CMD.
+    uvicorn.run(app, host=os.getenv("API_HOST", "127.0.0.1"), port=8000, log_level="info")

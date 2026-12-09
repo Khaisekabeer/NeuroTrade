@@ -31,8 +31,14 @@ services:
   # ── Default Unified API Gateway (mounts all 5 service routers on :8000) ────
   gateway:
     <<: *backend-common
-    ports:
-      - "8000:8000"
+    # Not published: only containers on this Docker network (the frontend) can reach it.
+    expose:
+      - "8000"
+    environment:
+      - OPENBLAS_NUM_THREADS=1
+      - PAPER_MODE=${PAPER_MODE:-true}
+      - LLM_COST_MODE=${LLM_COST_MODE:-eco}
+      - API_HOST=0.0.0.0
     command: ["python", "-u", "server.py"]
 
   # ── Next.js Trading Terminal Frontend (:3000) ──────────────────────────────
@@ -40,8 +46,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # Bound to localhost only: the Cloudflare Tunnel on the server reaches it, the internet can't.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     restart: unless-stopped
     depends_on:
       - gateway
