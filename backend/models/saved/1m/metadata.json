@@ -1,0 +1,68 @@
+{
+  "trained_at": "2026-12-09T05:39:43.691261+00:00",
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT",
+    "XRP/USDT"
+  ],
+  "timeframe": "1m",
+  "bars_per_symbol": {
+    "BTC/USDT": 2500,
+    "ETH/USDT": 2500,
+    "SOL/USDT": 2500,
+    "XRP/USDT": 2500
+  },
+  "train_bars": 7712,
+  "val_bars": 1956,
+  "feature_cols": [
+    "return_1",
+    "return_3",
+    "return_6",
+    "rsi",
+    "macd_hist",
+    "ema_cross",
+    "boll_pct_b",
+    "atr_pct",
+    "vol_norm"
+  ],
+  "seq_len": 32,
+  "warmup_bars": 50,
+  "xgb": {
+    "val_accuracy": 0.5322,
+    "val_logloss": 0.6911,
+    "val_auc": 0.5417,
+    "train_pos_rate": 0.4651,
+    "val_pos_rate": 0.477,
+    "best_iteration": 33,
+    "feature_importance": {
+      "return_1": 0.1136,
+      "return_3": 0.1026,
+      "return_6": 0.1214,
+      "rsi": 0.1367,
+      "macd_hist": 0.0984,
+      "ema_cross": 0.0922,
+      "boll_pct_b": 0.1285,
+      "atr_pct": 0.1005,
+      "vol_norm": 0.106
+    }
+  },
+  "lstm": {
+    "best_epoch": 17,
+    "best_val_loss": 0.20241,
+    "val_dir_accuracy": 0.4989,
+    "val_mae": 0.000543,
+    "val_mae_bps": 5.43,
+    "target_mean": -2.6e-06,
+    "target_std": 0.001091,
+    "train_sequences": 7588,
+    "val_sequences": 1832
+  },
+  "ensemble": {
+    "val_accuracy": 0.5284,
+    "val_auc": 0.5364,
+    "high_conf_accuracy": 0.6923,
+    "high_conf_bars": 13,
+    "total_eval_bars": 1832
+  }
+}

@@ -1,54 +1,95 @@
-# docker-compose.yml — Neuro Trade Unified System
+# docker-compose.yml — NeuroTrade Microservice Architecture
 #
-# Usage:
-#   docker-compose up --build    (start everything)
-#   docker-compose up -d         (start in background)
-#   docker-compose logs -f       (view logs)
+# Local / Default Mode (Fast Gateway + Frontend):
+#   docker compose up --build
 #
-# Architecture:
-#   - backend  (Python FastAPI on port 8000) → AI engine, Llama 3, ccxt trading
-#   - frontend (Next.js on port 3000)        → UI, charts, proxy to backend
+# Full Distributed Microservices Profile (independent per-domain containers):
+#   docker compose --profile microservices up --build
+#
+# Optional Open-Source Search Profile (SearXNG $0 metasearch):
+#   docker compose --profile search up -d
+
+x-backend-common: &backend-common
+  build:
+    context: .
+    dockerfile: Dockerfile.backend
+  restart: unless-stopped
+  env_file:
+    - backend/.env
+  environment:
+    - OPENBLAS_NUM_THREADS=1
+    - PAPER_MODE=${PAPER_MODE:-true}
+    - LLM_COST_MODE=${LLM_COST_MODE:-eco}
+  volumes:
+    - backend-data:/app/data
+    - backend-models:/app/models/saved
+    - ./docs:/docs
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
 
 services:
-  # ---- Python Backend (The Brain) ----
-  backend:
-    build:
-      context: .
-      dockerfile: Dockerfile.backend
+  # ── Default Unified API Gateway (mounts all 5 service routers on :8000) ────
+  gateway:
+    <<: *backend-common
     ports:
       - "8000:8000"
-    restart: always
-    environment:
-      - NODE_ENV=production
-      # Pass through your .env vars
-      - BITGET_API_KEY=${BITGET_API_KEY:-}
-      - BITGET_API_SECRET=${BITGET_API_SECRET:-}
-      - BITGET_API_PASSPHRASE=${BITGET_API_PASSPHRASE:-}
-      - BITGET_DEMO=${BITGET_DEMO:-true}
-      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
-      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3}
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
-      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
-    volumes:
-      - backend-models:/app/models/saved
-    extra_hosts:
-      - "host.docker.internal:host-gateway"  # Allows container to reach Ollama on your host
+    command: ["python", "-u", "server.py"]
 
-  # ---- TypeScript Frontend (The Face) ----
+  # ── Next.js Trading Terminal Frontend (:3000) ──────────────────────────────
   frontend:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
-    restart: always
+    restart: unless-stopped
     depends_on:
-      - backend
+      - gateway
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - PYTHON_URL=http://gateway:8000
+      - PYTHON_BACKEND_URL=http://gateway:8000
+
+  # ── Standalone Horizontal Microservices (opt-in via --profile microservices) ─
+  trade-service:
+    <<: *backend-common
+    profiles: ["microservices"]
+    ports: ["8001:8001"]
+    command: ["uvicorn", "services.trade.router:standalone_app", "--host", "0.0.0.0", "--port", "8001"]
+
+  ml-service:
+    <<: *backend-common
+    profiles: ["microservices"]
+    ports: ["8002:8002"]
+    command: ["uvicorn", "services.ml.router:standalone_app", "--host", "0.0.0.0", "--port", "8002"]
+
+  portfolio-service:
+    <<: *backend-common
+    profiles: ["microservices"]
+    ports: ["8003:8003"]
+    command: ["uvicorn", "services.portfolio.router:standalone_app", "--host", "0.0.0.0", "--port", "8003"]
+
+  strategies-service:
+    <<: *backend-common
+    profiles: ["microservices"]
+    ports: ["8004:8004"]
+    command: ["uvicorn", "services.strategies.router:standalone_app", "--host", "0.0.0.0", "--port", "8004"]
+
+  settings-service:
+    <<: *backend-common
+    profiles: ["microservices"]
+    ports: ["8005:8005"]
+    command: ["uvicorn", "services.settings.router:standalone_app", "--host", "0.0.0.0", "--port", "8005"]
+
+  # ── Optional Open-Source Search Engine ($0 news metasearch) ────────────────
+  searxng:
+    image: searxng/searxng:latest
+    profiles: ["search"]
+    ports:
+      - "8888:8080"
+    restart: unless-stopped
 
 volumes:
+  backend-data:
   backend-models:
-    driver: local

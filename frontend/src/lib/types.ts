@@ -41,6 +41,15 @@ export interface AgentOutput {
   ts: number
 }
 
+export interface ToolTraceEntry {
+  tool: string
+  args: Record<string, unknown>
+  caller: string
+  ok: boolean
+  durationMs: number
+  summary: string
+}
+
 export interface OrchestratorDecision {
   cycle: number
   symbol: string
@@ -50,6 +59,7 @@ export interface OrchestratorDecision {
   stopLoss: number
   takeProfit: number
   rationale: string
+  toolTrace?: ToolTraceEntry[]
   agents: AgentOutput[]
   ts: number
 }

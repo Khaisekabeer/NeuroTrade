@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pre-push safety gate:
+#   1. Blocks pushing sensitive runtime files (.env, .master.key, *.db)
+#   2. Verifies SemVer manifests stay synchronized (VERSION / package.json / server.py)
+
+FORBIDDEN=$(git ls-files | grep -E '(^|/)\.env$|(^|/)\.master\.key$|\.db(-wal|-shm)?$' || true)
+if [ -n "$FORBIDDEN" ]; then
+  echo ""
+  echo "ERROR: Sensitive or runtime database files are tracked by Git:"
+  echo "$FORBIDDEN"
+  echo "Remove them with: git rm --cached <file>"
+  echo ""
+  exit 1
+fi
+
+if command -v node >/dev/null 2>&1 && [ -f "scripts/release.mjs" ]; then
+  node scripts/release.mjs --check || exit 1
+fi

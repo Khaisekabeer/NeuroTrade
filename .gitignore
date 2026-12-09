@@ -18,3 +18,14 @@ tool-results/
 skills/
 Caddyfile
 examples/
+
+# Python virtualenv & local runtime data
+.venv/
+backend/.venv/
+backend/data/
+backend/models/registry/
+*.db-wal
+*.db-shm
+.master.key
+backend/.env
+frontend/.env.local

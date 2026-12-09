@@ -1,0 +1,11 @@
+# Repository Code Ownership
+# Protect trading execution, ML pipelines, security configs, and release automation.
+
+*                               @Khaisekabeer
+/backend/services/trade/        @Khaisekabeer
+/backend/services/ml/           @Khaisekabeer
+/backend/services/portfolio/    @Khaisekabeer
+/backend/shared/database.py     @Khaisekabeer
+/.github/                       @Khaisekabeer
+/scripts/release.mjs            @Khaisekabeer
+/VERSION                        @Khaisekabeer

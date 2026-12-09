@@ -17,8 +17,24 @@ import type {
   RiskSettings,
 } from '@/lib/types'
 
+export interface PendingLimitOrder {
+  id: string
+  clientOrderId: string
+  symbol: string
+  side: 'LONG' | 'SHORT'
+  orderType: string
+  limitPrice: number
+  notionalUsd?: number | null
+  stopLoss?: number | null
+  takeProfit?: number | null
+  status: string
+  createdAt: number
+}
+
 export interface PortfolioSnapshot {
   cash: number
+  usedMargin?: number
+  availableMargin?: number
   equity: number
   exposure: number
   openPnl: number
@@ -27,6 +43,7 @@ export interface PortfolioSnapshot {
   dayPnlPct: number
   winRate: number
   positions: Position[]
+  pendingOrders?: PendingLimitOrder[]
   startedAt: number
   peakEquity: number
   drawdown: number
@@ -40,6 +57,47 @@ export interface MLPrediction {
   confidence: number
   trainedSteps: number
   features: Record<string, number> | null
+  signal?: number
+  mode?: 'ensemble' | 'xgb_only' | 'lstm_only' | 'baseline' | 'insufficient_data' | 'error'
+  timeframe?: string
+  modelTimeframe?: string | null
+  timeframeMatched?: boolean
+  modelsLoaded?: { xgb: boolean; lstm: boolean }
+  xgbProbUp?: number | null
+  lstmProbUp?: number | null
+  explain?: {
+    xgbShap?: Record<string, number>
+    xgbBaseLogOdds?: number
+    lstmLayers?: {
+      predZScore?: number
+      hiddenNorm?: number
+      temporalFocus?: { recent4Bars: number; mid12Bars: number; early16Bars: number }
+      featureAttribution?: Record<string, number>
+    }
+    topDrivers?: Array<{ feature: string; shap: number; value: number }>
+  } | null
+  rationale?: string
+}
+
+export interface LLMStats {
+  day: string
+  costMode: 'local_only' | 'eco' | 'full'
+  dailyCallBudget: number
+  dailyTokenBudget: number
+  unlimited?: boolean
+  cloudCallsToday: number
+  ollamaCallsToday: number
+  savedCallsToday: number
+  savingsPct: number
+  promptTokensToday: number
+  outputTokensToday: number
+  totalTokensToday: number
+  estCostUsdToday: number
+  budgetExhausted: boolean
+  activeGeminiModel: string
+  activeOllamaModel?: string
+  searxngConfigured: boolean
+  searxngUrl: string
 }
 
 export interface EngineStatus {
@@ -50,6 +108,19 @@ export interface EngineStatus {
   startedAt: number
   mode?: 'paper' | 'live'
   liveConfigured?: boolean
+  dbBackend?: string
+  geminiFallback?: boolean
+  llmStats?: LLMStats
+  timeframe?: string
+  timeframeProfile?: { cycle_seconds: number; min_hold_seconds: number; tv_interval: string; style: string }
+  safeguards?: {
+    killSwitch: { active: boolean; reason: string; engagedAt: number | null }
+    dailyLoss: { ok: boolean; lossPct: number; limitPct: number; startEquity: number; dayUtc: string }
+    drawdown: { ok: boolean; currentPct: number; limitPct: number }
+    connectivity: { ok: boolean; consecutiveErrors: number; detail: string }
+    reconciliation: { ok: boolean; lastRunTs: number; issues: Array<{ symbol: string; type: string; detail: string }> }
+    alerts?: { telegramConfigured: boolean; telegramChatId: string; webhookConfigured: boolean }
+  }
 }
 
 export interface BitgetStatus {

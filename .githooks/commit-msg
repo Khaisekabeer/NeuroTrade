@@ -1,0 +1,30 @@
+#!/bin/sh
+# Enforces Conventional Commits for automated SemVer & CHANGELOG generation.
+# Valid examples:
+#   feat(portfolio): add live exchange market discovery
+#   fix(trade): prevent automated FLAT from closing open positions
+#   chore(release): v2.4.0
+
+MSG_FILE="$1"
+FIRST_LINE=$(head -n 1 "$MSG_FILE")
+
+# Allow Git-generated merge/revert/fixup commits
+case "$FIRST_LINE" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *)
+    exit 0
+    ;;
+esac
+
+PATTERN='^(feat|fix|perf|refactor|docs|test|ci|build|chore|style|revert)(\([a-z0-9._/-]+\))?!?: .{3,}$'
+
+if ! printf '%s\n' "$FIRST_LINE" | grep -Eq "$PATTERN"; then
+  echo ""
+  echo "ERROR: Commit message does not follow Conventional Commits."
+  echo "  Received: $FIRST_LINE"
+  echo ""
+  echo "  Format  : <type>(<optional-scope>): <short description>"
+  echo "  Types   : feat | fix | perf | refactor | docs | test | ci | build | chore | style | revert"
+  echo "  Example : feat(ml): add triple-barrier labeling for 5m ensemble"
+  echo ""
+  exit 1
+fi

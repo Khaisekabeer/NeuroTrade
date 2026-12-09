@@ -1,0 +1,80 @@
+name: Continuous Training — Scheduled ML Retrain & Artifact Registry
+
+on:
+  schedule:
+    # Every Sunday at 02:00 UTC (isolated off-box training worker)
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      timeframe:
+        description: "Timeframe to train (1m, 5m, 15m, 1h, 4h, 1d, or all)"
+        required: true
+        default: "5m"
+        type: choice
+        options: ["5m", "15m", "1h", "1m", "4h", "1d", "all"]
+      bars:
+        description: "Historical bars per symbol"
+        required: true
+        default: "3000"
+        type: string
+      epochs:
+        description: "LSTM training epochs"
+        required: true
+        default: "45"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  train-challenger:
+    name: Train & Validate Challenger Model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run isolated challenger training
+        env:
+          PAPER_MODE: "true"
+        run: |
+          TF="${{ github.event.inputs.timeframe || '5m' }}"
+          BARS="${{ github.event.inputs.bars || '3000' }}"
+          EPOCHS="${{ github.event.inputs.epochs || '45' }}"
+          if [ "$TF" = "all" ]; then
+            python backend/services/ml/train.py --all-timeframes --bars "$BARS" --epochs "$EPOCHS"
+          else
+            python backend/services/ml/train.py --timeframe "$TF" --bars "$BARS" --epochs "$EPOCHS"
+          fi
+
+      - name: Validate trained artifacts
+        run: python backend/tests/test_ml_pipeline.py
+
+      - name: Publish Challenger Validation Summary
+        run: |
+          echo "## Challenger Model Metrics ($(date -u +'%Y-%m-%d %H:%M UTC'))" >> "$GITHUB_STEP_SUMMARY"
+          for meta in backend/models/saved/*/metadata.json; do
+            if [ -f "$meta" ]; then
+              echo "### $meta" >> "$GITHUB_STEP_SUMMARY"
+              echo '```json' >> "$GITHUB_STEP_SUMMARY"
+              cat "$meta" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+
+      - name: Upload versioned Challenger artifact bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: neurotrade-ml-challenger-${{ github.event.inputs.timeframe || '5m' }}-${{ github.run_number }}
+          path: backend/models/saved/
+          retention-days: 30
