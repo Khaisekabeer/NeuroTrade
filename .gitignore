@@ -29,3 +29,6 @@ backend/models/registry/
 .master.key
 backend/.env
 frontend/.env.local
+
+# Generated eval reports
+backend/reports/
